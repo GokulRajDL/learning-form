@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Learning Plan Submission</title>
+</head>
+<body>
+  <h1>Submit Your Learning Info</h1>
+  <form id="learnerForm">
+    <label>
+      Name:<br />
+      <input type="text" name="name" required />
+    </label><br /><br />
+
+    <label>
+      Email:<br />
+      <input type="email" name="email" required />
+    </label><br /><br />
+
+    <label>
+      Level:<br />
+      <select name="level" required>
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+    </label><br /><br />
+
+    <label>
+      Interests (comma separated):<br />
+      <input type="text" name="interests" placeholder="e.g. Python, AI, Data Science" />
+    </label><br /><br />
+
+    <label>
+      Goal:<br />
+      <input type="text" name="goal" />
+    </label><br /><br />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('learnerForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        level: formData.get('level'),
+        interests: formData.get('interests')
+          ? formData.get('interests').split(',').map(s => s.trim())
+          : [],
+        goal: formData.get('goal'),
+      };
+
+      const webhookUrl = 'https://your-n8n-domain/webhook/learner-info'; // http://localhost:5678/webhook-test/learner-info
+
+      try {
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          alert('Data submitted successfully!');
+          form.reset();
+        } else {
+          alert('Failed to submit data.');
+        }
+      } catch (error) {
+        alert('Error submitting data: ' + error.message);
+      }
+    });
+  </script>
+</body>
+</html>
+
